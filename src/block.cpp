@@ -1,5 +1,6 @@
 #include "../include/block.h"
 #include "../lib/sha256.h"
+#include "transaction.h"
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
@@ -16,23 +17,34 @@ inline namespace v1 {
 
     Block::Block()
         : index(0),
-            hash(""),
-            previous_hash(""),
-            timestamp(std::chrono::system_clock::now()),
-            data("") {}
+          hash(""),
+          previous_hash(""),
+          timestamp(std::chrono::system_clock::now()),
+          data(""),
+          MerkleTree_root(""),
+          transactions(),
+          tx_tree() {}
     
-    Block::Block(int _index, std::string _hash, std::string _previous_hash, std::chrono::system_clock::time_point _timestamp, std::string_view _data) {
-        this->index = _index;
-        this->hash = _hash;
-        this->previous_hash = _previous_hash;
-        this->timestamp = _timestamp;
-        this->data = _data;
+    Block::Block(int _index, std::string _hash, std::string _previous_hash,
+                 std::chrono::system_clock::time_point _timestamp, std::string _data,
+                 std::vector<Transaction> _txs)
+        : index(_index),
+          hash(std::move(_hash)),
+          previous_hash(std::move(_previous_hash)),
+          timestamp(_timestamp),
+          data(std::move(_data)),
+          MerkleTree_root(""),
+          transactions(std::move(_txs)),
+          tx_tree(transactions)
+    {
+        MerkleTree_root = tx_tree.get_root_hash();
     }
 
     bool Block::operator == (const Block& other) const {
         return this->index == other.index
         && this->previous_hash == other.previous_hash
         && this->hash == other.hash
+        && this->MerkleTree_root == other.MerkleTree_root
         && this->data == other.data;
     }
 
@@ -40,15 +52,14 @@ inline namespace v1 {
         this->genesis_block  = Block(0,"816534932c2b7154836da6afc367695e6337db8a921823784c14378abed4f7d7", "", std::chrono::system_clock::now(), "Genesis block");
     }
 
-
-    std::string calculate_hash(Block &block) {
+    std::string calculate_hash(const Block &block) {
         SHA256 sha256_hash;
-        return sha256_hash(std::format("{}{}{}{}", block.index, block.previous_hash, block.timestamp, block.data));
+        return sha256_hash(std::format("{}{}{}{}{}", block.index, block.previous_hash, block.timestamp, block.data, block.MerkleTree_root));
     }
 
-    std::string calculate_hash(Block& prev_block, int index, std::chrono::system_clock::time_point timestamp, std::string_view data) {
+    std::string calculate_hash(const Block& prev_block, int index, std::chrono::system_clock::time_point timestamp, std::string_view data, std::string_view MerkleTree_root) {
         SHA256 sha256_hash;
-        return sha256_hash(std::format("{}{}{}{}", index, prev_block.hash, timestamp, data));
+        return sha256_hash(std::format("{}{}{}{}{}", index, prev_block.hash, timestamp, data, MerkleTree_root));
     }
 
     void BlockChain::generate_block(std::string block_data) {
@@ -58,7 +69,8 @@ inline namespace v1 {
         std::string hash = naivecoin::calculate_hash(previous_block, next_index, time, block_data);
         auto new_block = Block(next_index, hash, previous_block.hash, time, block_data);
         
-        this->add_block(new_block);
+        auto index = this->add_block(new_block);
+        this->block_map[hash] = index; // verify the insertion logic
 
     }
 
@@ -70,8 +82,12 @@ inline namespace v1 {
     }
 
     //FIX: verify the blocks integrity first.
-    void BlockChain::add_block(Block new_block) {
-        this->chain.push_back(new_block);
+    int BlockChain::add_block(Block new_block) {
+        if (new_block.previous_hash == this->get_latest_block().hash) {
+            this->chain.push_back(new_block);
+        }
+        
+        return this->chain.size() - 1; //??
     }
 
     bool is_valid_new_block(Block &new_block, Block &previous_block) {
@@ -93,8 +109,19 @@ inline namespace v1 {
         return true;
     }
     
+    // TODO: change to refs.
     std::vector<Block> BlockChain::get_blocks() {
         return this->chain;
+    }
+
+    void Block::print_merkle_tree() {
+        this->tx_tree.print_tree();
+    }
+
+    void Block::add_transaction(Transaction tx) {
+        this->transactions.push_back(tx);
+        this->tx_tree.compute_root(this->transactions);
+        this->MerkleTree_root = this->tx_tree.get_root_hash();
     }
 
     size_t BlockChain::get_size() {

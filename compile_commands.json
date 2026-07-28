@@ -1,0 +1,70 @@
+[
+  {
+    "arguments": [
+      "/usr/lib64/ccache/g++",
+      "-c",
+      "-Iinclude",
+      "-Ilib",
+      "-Wall",
+      "-Wextra",
+      "-std=c++23",
+      "-o",
+      "./bin/naivecoin",
+      "./src/block.cpp"
+    ],
+    "directory": "/home/fednold/dev/blockchain_clone",
+    "file": "/home/fednold/dev/blockchain_clone/src/block.cpp",
+    "output": "/home/fednold/dev/blockchain_clone/bin/naivecoin"
+  },
+  {
+    "arguments": [
+      "/usr/lib64/ccache/g++",
+      "-c",
+      "-Iinclude",
+      "-Ilib",
+      "-Wall",
+      "-Wextra",
+      "-std=c++23",
+      "-o",
+      "./bin/naivecoin",
+      "./src/main.cpp"
+    ],
+    "directory": "/home/fednold/dev/blockchain_clone",
+    "file": "/home/fednold/dev/blockchain_clone/src/main.cpp",
+    "output": "/home/fednold/dev/blockchain_clone/bin/naivecoin"
+  },
+  {
+    "arguments": [
+      "/usr/lib64/ccache/g++",
+      "-c",
+      "-Iinclude",
+      "-Ilib",
+      "-Wall",
+      "-Wextra",
+      "-std=c++23",
+      "-o",
+      "./bin/naivecoin",
+      "./src/merkletree.cpp"
+    ],
+    "directory": "/home/fednold/dev/blockchain_clone",
+    "file": "/home/fednold/dev/blockchain_clone/src/merkletree.cpp",
+    "output": "/home/fednold/dev/blockchain_clone/bin/naivecoin"
+  },
+  {
+    "arguments": [
+      "/usr/lib64/ccache/g++",
+      "-c",
+      "-Iinclude",
+      "-Ilib",
+      "-Wall",
+      "-Wextra",
+      "-std=c++23",
+      "-o",
+      "./bin/naivecoin",
+      "./lib/sha256.cpp"
+    ],
+    "directory": "/home/fednold/dev/blockchain_clone",
+    "file": "/home/fednold/dev/blockchain_clone/lib/sha256.cpp",
+    "output": "/home/fednold/dev/blockchain_clone/bin/naivecoin"
+  }
+]

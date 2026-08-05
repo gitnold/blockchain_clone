@@ -3,7 +3,7 @@
 
 #include <vector>
 #include <string>
-#include "transaction.h"
+#include "transaction.hpp"
 
 namespace naivecoin{
 inline namespace v1 {

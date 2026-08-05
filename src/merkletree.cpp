@@ -1,4 +1,4 @@
-#include "merkletree.h"
+#include "merkletree.hpp"
 #include <vector>
 #include <print>
 #include <span>

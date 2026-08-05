@@ -9,13 +9,15 @@
 #include <unordered_map>
 #include <vector>
 #include <chrono>
-#include "../include/merkletree.h"
-#include "transaction.h"
+#include "merkletree.hpp"
+#include "accounts.hpp"
+#include "transaction.hpp"
 //TODO: find a better way of representing timestamps.
 
 
 namespace naivecoin {
 inline namespace v1 {
+    // TODO: add transaction limits to blocks.
     class Block {
         public:
             int index;
@@ -50,11 +52,15 @@ inline namespace v1 {
             Block& get_latest_block();
             void generate_block(std::string block_data);
             int add_block(Block new_block);
+            bool apply_tx(Transaction transaction);
             bool is_valid_chain(BlockChain& _chain);
             void replace_chain(BlockChain new_chain);
             std::vector<Block> get_blocks();
             Block& get_block(std::string_view block_hash);
+            
         private:
+            std::unordered_map<std::string, Account> accounts;
+            std::unordered_map<std::string, Account> miners;
             std::unordered_map<std::string, uint32_t> block_map;
             std::vector<Block> chain;
     };
@@ -62,7 +68,6 @@ inline namespace v1 {
     std::string calculate_hash(const Block& block);
     std::string calculate_hash(const Block& prev_block, int index, std::chrono::system_clock::time_point timestamp, std::string_view data, std::string_view merkle_root = ""); 
     bool is_valid_new_block(Block& new_block, Block& previous_block);
-    //bool is_valid_block_structure(Block& block); //no need for this as types are static and code is the same.
 
 
 }}

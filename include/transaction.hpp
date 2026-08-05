@@ -1,18 +1,20 @@
 #ifndef NAIVE_TX_H
 #define NAIVE_TX_H
 
+#include "accounts.hpp"
 #include <format>
 #include <string>
 
 namespace naivecoin {
 inline namespace v1 {
     struct Transaction {
-        std::string sender;
-        std::string recipient;
+        Address from;
+        Address to;
         int value;
+        Address miner;
 
         inline std::string repr() const {
-            return std::format("{}{}{}", this->sender, this->recipient, this->value);
+            return std::format("{}{}{}", this->from.value, this->to.value, this->value);
         }
     };
 }}

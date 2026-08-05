@@ -3,8 +3,8 @@
 #include <format>
 #include <print>
 #include <string>
-#include "../include/block.h"
-#include "transaction.h"
+#include "block.hpp"
+#include "transaction.hpp"
 
 void print_chain(naivecoin::BlockChain& chain) {
     auto _chain = chain.get_blocks();
@@ -42,8 +42,8 @@ int main(void) {
             
             latest_block.add_transaction(
                 naivecoin::Transaction{
-                    .sender=sender,
-                    .recipient=rec,
+                    .from {sender},
+                    .to{rec},
                     .value=random_num
                 }
             );

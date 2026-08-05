@@ -1,6 +1,8 @@
-#include "../include/block.h"
+#include "block.hpp"
 #include "../lib/sha256.h"
-#include "transaction.h"
+#include "block.hpp"
+#include "merkletree.hpp"
+#include "transaction.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
@@ -40,6 +42,7 @@ inline namespace v1 {
         MerkleTree_root = tx_tree.get_root_hash();
     }
 
+
     bool Block::operator == (const Block& other) const {
         return this->index == other.index
         && this->previous_hash == other.previous_hash
@@ -74,6 +77,35 @@ inline namespace v1 {
 
     }
 
+    // TODO: we will a true multinode setup with miners competing for transactions arbitrage. 
+    bool BlockChain::apply_tx(Transaction transaction) {
+        float tx_cost = 1;
+        auto& sender = this->accounts[transaction.from.value];
+        auto& receiver = this->accounts[transaction.to.value];
+
+        if (sender.balance < transaction.value + tx_cost) {
+            std::println("Reverting transaction!! Not enough NVX in your account");
+            return false;
+        }
+        
+        // deduct senders balance.
+        sender.balance -= (transaction.value + tx_cost);
+        sender.total_sent += transaction.value;
+
+        // update the receivers balance.
+        receiver.balance += transaction.value;
+        receiver.total_rec += transaction.value;
+
+        // rewards the miner for arbitraging the transaction.
+        this->miners[transaction.miner.value].balance += tx_cost;
+
+        // add the transaction to the latest block.
+        this->get_latest_block().add_transaction(transaction);
+
+        return true;
+        
+    }
+
     Block& BlockChain::get_latest_block() {
         if (!this->chain.empty()) {
             return this->chain.back();
@@ -92,7 +124,7 @@ inline namespace v1 {
 
     bool is_valid_new_block(Block &new_block, Block &previous_block) {
         if (previous_block.index + 1 != new_block.index) {
-            std::println("Invalid block: {}", new_block.index);
+            std::println("Invalid block : {}", new_block.index);
             return false;
 
         } else if (previous_block.hash != new_block.previous_hash) {

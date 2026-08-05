@@ -1,0 +1,1 @@
+- [x] Add an account model and balance tracking.
